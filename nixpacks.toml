@@ -1,0 +1,9 @@
+[phases.setup]
+apt-get = ["libfreetype6", "libfontconfig1"]
+
+[phases.build]
+cmds = ["mvn clean package -DskipTests"]
+
+[phases.start]
+cmd = "java -jar target/NutriBite-1.0.0.jar"
+
