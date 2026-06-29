@@ -1,57 +1,41 @@
 package com.nutribite.model;
 
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import java.math.BigDecimal;
+
 /**
- * Model class representing a single item within an order.
- * Maps to the 'order_items' table in MySQL.
+ * OrderItem entity representing individual items in an order.
  */
+@Entity
+@Table(name = "order_items")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class OrderItem {
 
-    private int itemId;
-    private int orderId;
-    private int foodId;
-    private String foodName;    // Joined from food table
-    private int quantity;
-    private double unitPrice;
-    private double lineTotal;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-    // ── Constructors ─────────────────────────────────────────────────────────
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "order_id", nullable = false)
+    private Order order;
 
-    public OrderItem() {}
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "menu_item_id", nullable = false)
+    private MenuItem menuItem;
 
-    public OrderItem(int foodId, String foodName, int quantity, double unitPrice) {
-        this.foodId    = foodId;
-        this.foodName  = foodName;
-        this.quantity  = quantity;
-        this.unitPrice = unitPrice;
-        this.lineTotal = quantity * unitPrice;
+    @Column(nullable = false)
+    private Integer quantity;
+
+    @Column(nullable = false)
+    private BigDecimal price;
+
+    public BigDecimal getSubtotal() {
+        return price.multiply(new BigDecimal(quantity));
     }
-
-    // ── Getters & Setters ────────────────────────────────────────────────────
-
-    public int getItemId()                    { return itemId; }
-    public void setItemId(int itemId)         { this.itemId = itemId; }
-
-    public int getOrderId()                   { return orderId; }
-    public void setOrderId(int orderId)       { this.orderId = orderId; }
-
-    public int getFoodId()                    { return foodId; }
-    public void setFoodId(int foodId)         { this.foodId = foodId; }
-
-    public String getFoodName()               { return foodName; }
-    public void setFoodName(String name)      { this.foodName = name; }
-
-    public int getQuantity()                  { return quantity; }
-    public void setQuantity(int quantity) {
-        this.quantity = quantity;
-        this.lineTotal = this.quantity * this.unitPrice;
-    }
-
-    public double getUnitPrice()              { return unitPrice; }
-    public void setUnitPrice(double p) {
-        this.unitPrice = p;
-        this.lineTotal = this.quantity * this.unitPrice;
-    }
-
-    public double getLineTotal()              { return lineTotal; }
-    public void setLineTotal(double lt)       { this.lineTotal = lt; }
 }
+
